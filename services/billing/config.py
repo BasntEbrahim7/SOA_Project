@@ -1,4 +1,4 @@
-TEAM_NUMBER = 9999 # We'll change it when we know our TN ISA
+TEAM_NUMBER = 14
 
 CLINIC_NAME = f"MediBook-{TEAM_NUMBER}"
 BOOKING_FEE = 20 + TEAM_NUMBER

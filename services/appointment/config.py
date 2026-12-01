@@ -1,4 +1,4 @@
-TEAM_NUMBER = 9999 # We'll change it when we know our TN ISA
+TEAM_NUMBER = 14
 PORT = 5001
 
 DB_CONFIG = {
