@@ -3,7 +3,7 @@ import mysql.connector
 import requests
 from flask import Flask, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
-from config import BILLING_SERVICE_URL, DB_CONFIG, PORT
+from config import APPOINTMENT_SERVICE_URL, BILLING_SERVICE_URL, DB_CONFIG, PORT
 
 app = Flask(__name__)
 
@@ -163,6 +163,113 @@ def login():
 
     return jsonify({"patient_id": row["patient_id"], "name": row["name"]}), 200
 
+
+@app.route("/api/patients/<int:patient_id>", methods=["GET"])
+def get_patient(patient_id):
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT patient_id, name, email, phone, insurance_plan_code, completed_visits "
+            "FROM patients WHERE patient_id = %s",
+            (patient_id,),
+        )
+        row = cursor.fetchone()
+    except mysql.connector.Error:
+        return error_response("DATABASE_ERROR", "Failed to read the patient", 500)
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    if row is None:
+        return error_response("NOT_FOUND", f"Patient {patient_id} not found", 404)
+    return jsonify(patient_to_json(row)), 200
+
+@app.route("/api/patients/<int:patient_id>/visits", methods=["PUT"])
+def add_visit(patient_id):
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "UPDATE patients SET completed_visits = completed_visits + 1 "
+            "WHERE patient_id = %s",
+            (patient_id,),
+        )
+        conn.commit()
+        cursor.execute(
+            "SELECT patient_id, name, email, phone, insurance_plan_code, completed_visits "
+            "FROM patients WHERE patient_id = %s",
+            (patient_id,),
+        )
+        row = cursor.fetchone()
+    except mysql.connector.Error:
+        return error_response("DATABASE_ERROR", "Failed to update the visits", 500)
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    if row is None:
+        return error_response("NOT_FOUND", f"Patient {patient_id} not found", 404)
+    return jsonify(patient_to_json(row)), 200
+
+@app.route("/api/patients/<int:patient_id>/appointments", methods=["GET"])
+def patient_appointments(patient_id):
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT patient_id, name, email, phone, insurance_plan_code, completed_visits "
+            "FROM patients WHERE patient_id = %s",
+            (patient_id,),
+        )
+        row = cursor.fetchone()
+    except mysql.connector.Error:
+        return error_response("DATABASE_ERROR", "Failed to read the patient", 500)
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    if row is None:
+        return error_response("NOT_FOUND", f"Patient {patient_id} not found", 404)
+
+    try:
+        resp = requests.get(
+            f"{APPOINTMENT_SERVICE_URL}/api/appointments",
+            params={"patient_id": patient_id},
+            timeout=3,
+        )
+    except requests.exceptions.RequestException:
+        return error_response(
+            "SERVICE_UNAVAILABLE", "Appointment service is not available right now", 503
+        )
+
+    if resp.status_code != 200:
+        return error_response(
+            "SERVICE_UNAVAILABLE", "Appointment service gave an unexpected answer", 503
+        )
+
+    try:
+        appointments = resp.json()
+    except ValueError:
+        return error_response(
+            "SERVICE_UNAVAILABLE", "Appointment service gave an invalid answer", 503
+        )
+
+    result = patient_to_json(row)
+    result["appointments"] = appointments
+    return jsonify(result), 200
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=PORT, debug=False)
