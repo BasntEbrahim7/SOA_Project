@@ -1,0 +1,1197 @@
+{
+  "info": {
+    "_postman_id": "58b2df70-b131-4cef-8ff9-74bbb8712e2e",
+    "name": "medibook-14",
+    "description": "MediBook-14 Phase 1 endpoints, error cases included. Run services on ports 5001-5005 first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "44999453"
+  },
+  "item": [
+    {
+      "name": "Appointment",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{appointment_url}}/health",
+              "host": [
+                "{{appointment_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Doctor",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/health",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List doctors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/doctors",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List by specialty",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/doctors?specialty=ENT",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ],
+              "query": [
+                {
+                  "key": "specialty",
+                  "value": "ENT"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get doctor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/doctors/1",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get doctor - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/doctors/999",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor slots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/doctors/1/slots",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "1",
+                "slots"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor slots by date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/doctors/1/slots?date=2026-12-27",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "1",
+                "slots"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-27"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor slots - bad date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/doctors/1/slots?date=27-12-2026",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "1",
+                "slots"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "27-12-2026"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor slots - doctor not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/doctors/999/slots",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "999",
+                "slots"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get slot",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/slots/1",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get slot - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/slots/999",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reserve slot",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/slots/1/reserve",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "1",
+                "reserve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reserve slot - already booked",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/slots/1/reserve",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "1",
+                "reserve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reserve slot - not found",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/slots/999/reserve",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "999",
+                "reserve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Release slot",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/slots/1/release",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "1",
+                "release"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Release slot - not booked",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/slots/1/release",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "1",
+                "release"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Release slot - not found",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{doctor_url}}/api/slots/999/release",
+              "host": [
+                "{{doctor_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "999",
+                "release"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Billing",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billing_url}}/health",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get plan BASIC",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billing_url}}/api/billing/plans/BASIC",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "plans",
+                "BASIC"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get plan GOLD",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billing_url}}/api/billing/plans/GOLD",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "plans",
+                "GOLD"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get plan STAFF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billing_url}}/api/billing/plans/STAFF",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "plans",
+                "STAFF"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get plan - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billing_url}}/api/billing/plans/FAKE",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "plans",
+                "FAKE"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Patient",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/health",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - no insurance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Salma Ashraf\",\n  \"email\": \"salma@test.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"salma123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - BASIC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fatma Hassan\",\n  \"email\": \"Fatmahassan@test.com\",\n  \"phone\": \"01112345678\",\n  \"password\": \"fatma123\",\n  \"insurance_plan_code\": \"BASIC\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - GOLD",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nour Ali\",\n  \"email\": \"nour@test.com\",\n  \"phone\": \"01234567890\",\n  \"password\": \"nour123\",\n  \"insurance_plan_code\": \"GOLD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - empty name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"a@b.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - bad email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"X\",\n  \"email\": \"abc\",\n  \"phone\": \"01098765432\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - bad phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"X\",\n  \"email\": \"a@b.com\",\n  \"phone\": \"123\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - short password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"X\",\n  \"email\": \"a@b.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - fake plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"X\",\n  \"email\": \"x@b.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"123456\",\n  \"insurance_plan_code\": \"FAKE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - duplicate email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Salma Ahmed\",\n  \"email\": \"salma@test.com\",\n  \"phone\": \"01098765432\",\n  \"password\": \"sara123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"salma@test.com\",\n  \"password\": \"salma123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/login",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"salma@test.com\",\n  \"password\": \"wrong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/login",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - unknown email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"no@test.com\",\n  \"password\": \"salma123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/login",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - missing fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sara@test.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/login",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/patients/1",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get patient - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/patients/999",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add visit",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/patients/1/visits",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "1",
+                "visits"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add visit - not found",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/patients/999/visits",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "999",
+                "visits"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient appointments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/patients/1/appointments",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "1",
+                "appointments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Wrong URL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/nothing",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "nothing"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Wrong method",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/patients/1/visits",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "1",
+                "visits"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient appointments - not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/patients/999/appointments",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "999",
+                "appointments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - billing down",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Test Down\",\r\n  \"email\": \"down@example.com\",\r\n  \"phone\": \"01055555555\",\r\n  \"password\": \"123456\",\r\n  \"insurance_plan_code\": \"GOLD\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{patient_url}}/api/patients/register",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient appointments - service down",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{patient_url}}/api/patients/1/appointments",
+              "host": [
+                "{{patient_url}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "1",
+                "appointments"
+              ]
+            },
+            "description": "Stop the Appointment service first, then send this request."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notification",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notification_url}}/health",
+              "host": [
+                "{{notification_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "appointment_url",
+      "value": "http://localhost:5001",
+      "type": "string"
+    },
+    {
+      "key": "doctor_url",
+      "value": "http://localhost:5002",
+      "type": "string"
+    },
+    {
+      "key": "billing_url",
+      "value": "http://localhost:5003",
+      "type": "string"
+    },
+    {
+      "key": "patient_url",
+      "value": "http://localhost:5004",
+      "type": "string"
+    },
+    {
+      "key": "notification_url",
+      "value": "http://localhost:5005",
+      "type": "string"
+    }
+  ]
+}
