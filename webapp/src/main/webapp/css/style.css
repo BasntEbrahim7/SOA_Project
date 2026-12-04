@@ -51,6 +51,7 @@ input, select {
     border-radius: 6px;
     font-size: 1rem;
     background: var(--white);
+    color: var(--ink);
 }
 input:focus, select:focus, button:focus-visible, a:focus-visible {
     outline: 3px solid #7fc4c4;
@@ -73,3 +74,26 @@ button:hover { background: var(--teal-dark); }
 .notice { background: var(--ok-bg); color: var(--ok); padding: 10px 12px; border-radius: 6px; }
 .alt { margin-bottom: 0; color: var(--muted); }
 .alt a { color: var(--teal); }
+
+.filter { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.filter label { margin-top: 0; }
+.filter button { margin-top: 0; padding: 10px 18px; }
+.filter .clear { color: var(--teal); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.tag { display: inline-block; background: #e3f1f1; color: var(--teal-dark); padding: 2px 10px; border-radius: 999px; font-size: .85rem; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0; }
+dt { color: var(--muted); }
+dd { margin: 0; font-weight: 600; }
+.btn { display: inline-block; background: var(--teal); color: var(--white); padding: 9px 14px; border-radius: 6px; text-decoration: none; }
+.btn:hover { background: var(--teal-dark); }
+.empty { color: var(--muted); }
+
+.back a { color: var(--teal); }
+.subtitle { color: var(--muted); }
+.day h2 { font-size: 1.05rem; margin: 22px 0 8px; }
+.slot-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.slot { border: 1px solid var(--teal); color: var(--teal-dark); background: var(--white); padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.slot:hover { background: var(--teal); color: var(--white); }
