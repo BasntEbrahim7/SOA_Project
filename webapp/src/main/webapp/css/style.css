@@ -1,0 +1,75 @@
+:root {
+    --ink: #1f2d33;
+    --muted: #5c6b72;
+    --teal: #0f6b6b;
+    --teal-dark: #0a4f4f;
+    --line: #d6dfe2;
+    --bg: #f5f8f8;
+    --white: #ffffff;
+    --danger-bg: #fdecea;
+    --danger: #a12622;
+    --ok-bg: #e6f4ee;
+    --ok: #1d6b45;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+}
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 24px;
+    background: var(--teal);
+    color: var(--white);
+}
+.site-header a { color: var(--white); text-decoration: none; }
+.site-header .brand { font-size: 1.25rem; font-weight: 700; }
+.site-header nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.site-header nav a:hover { text-decoration: underline; }
+.site-header .who { opacity: .85; }
+.site-header .btn-link { border: 1px solid rgba(255,255,255,.6); padding: 4px 12px; border-radius: 6px; }
+
+main { max-width: 960px; margin: 28px auto; padding: 0 20px; }
+main.narrow { max-width: 440px; background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 24px 28px; }
+
+h1 { margin-top: 0; font-size: 1.6rem; }
+
+form { display: flex; flex-direction: column; gap: 6px; }
+label { font-weight: 600; margin-top: 10px; }
+input, select {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 1rem;
+    background: var(--white);
+}
+input:focus, select:focus, button:focus-visible, a:focus-visible {
+    outline: 3px solid #7fc4c4;
+    outline-offset: 1px;
+}
+button {
+    margin-top: 18px;
+    padding: 11px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--teal);
+    color: var(--white);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+button:hover { background: var(--teal-dark); }
+
+.error  { background: var(--danger-bg); color: var(--danger); padding: 10px 12px; border-radius: 6px; }
+.notice { background: var(--ok-bg); color: var(--ok); padding: 10px 12px; border-radius: 6px; }
+.alt { margin-bottom: 0; color: var(--muted); }
+.alt a { color: var(--teal); }

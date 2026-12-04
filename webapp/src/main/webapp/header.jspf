@@ -1,0 +1,16 @@
+<%@ page import="medibook.Config, medibook.Html" %>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+<header class="site-header">
+    <a class="brand" href="${pageContext.request.contextPath}/doctors"><%= Html.escape(Config.CLINIC_NAME) %></a>
+    <%
+        Object hdrName = session.getAttribute(Config.SESSION_PATIENT_NAME);
+        if (hdrName != null) {
+    %>
+    <nav>
+        <a href="${pageContext.request.contextPath}/doctors">Doctors</a>
+        <a href="${pageContext.request.contextPath}/my-appointments">My appointments</a>
+        <span class="who">Hello, <%= Html.escape(hdrName.toString()) %></span>
+        <a class="btn-link" href="${pageContext.request.contextPath}/logout">Log out</a>
+    </nav>
+    <% } %>
+</header>
