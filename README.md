@@ -41,3 +41,17 @@ python app.py
 ### 3. JSP Web Application
 
 Deploy `webapp/` on **Apache Tomcat 10.x** (port `8080`) and open `http://localhost:8080/medibook`.
+
+
+#### Web app pages (Phase 1)
+
+| Page | Servlet | Service call |
+| --- | --- | --- |
+| `register.jsp` | `RegisterServlet` (`/register`) | Patient `POST /api/patients/register` |
+| `login.jsp` | `LoginServlet` (`/login`) | Patient `POST /api/patients/login` |
+| `index.jsp` | `DoctorServlet` (`/doctors`) | Doctor & Schedule `GET /api/doctors?specialty=` |
+| `slots.jsp` | `SlotServlet` (`/slots?doctor_id=1&date=`) | Doctor & Schedule `GET /api/doctors/{id}` and `.../slots` |
+
+All pages except login and register need a session (`AuthFilter`). If a service is down, the page shows
+"This service is temporarily unavailable, please try again". The webapp needs JDK 25 (see `pom.xml`) and Tomcat 10.x.
+Start the Doctor (5002) and Patient (5004) services first, then log in at `http://localhost:8080/medibook`.
