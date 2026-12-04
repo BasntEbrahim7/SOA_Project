@@ -1,15 +1,15 @@
 package medibook;
 
+import java.io.IOException;
+
 import com.google.gson.JsonObject;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.IOException;
-
-/** Receives the register form and sends it to the Patient service. */
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
 
@@ -30,7 +30,6 @@ public class RegisterServlet extends HttpServlet {
         String password = req.getParameter("password") == null ? "" : req.getParameter("password");
         String plan = Html.clean(req.getParameter("insurance_plan_code"));
 
-        // Build the JSON with Gson (never by joining strings)
         JsonObject body = new JsonObject();
         body.addProperty("name", name);
         body.addProperty("email", email);
@@ -47,12 +46,11 @@ public class RegisterServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/login.jsp?registered=1");
                 return;
             }
-            error = r.errorMessage(); // e.g. "Email already exists"
+            error = r.errorMessage(); 
         } catch (ApiClient.ServiceUnavailableException e) {
             error = Config.UNAVAILABLE_MESSAGE;
         }
 
-        // Back to the form with the message, keeping what the user typed (not the password)
         req.setAttribute("error", error);
         req.setAttribute("name", name);
         req.setAttribute("email", email);

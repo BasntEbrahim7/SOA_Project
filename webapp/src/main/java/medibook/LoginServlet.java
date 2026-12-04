@@ -1,6 +1,9 @@
 package medibook;
 
+import java.io.IOException;
+
 import com.google.gson.JsonObject;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -8,9 +11,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import java.io.IOException;
-
-/** Checks email + password with the Patient service and starts the session. */
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
@@ -47,11 +47,10 @@ public class LoginServlet extends HttpServlet {
                 session.setAttribute(Config.SESSION_PATIENT_ID, data.get("patient_id").getAsInt());
                 session.setAttribute(Config.SESSION_PATIENT_NAME, data.get("name").getAsString());
 
-                // Doctors list is the home page. Person 6's DoctorServlet must use the URL /doctors
                 resp.sendRedirect(req.getContextPath() + "/doctors");
                 return;
             }
-            error = r.errorMessage(); // 400 or 401 message from the service
+            error = r.errorMessage(); 
         } catch (ApiClient.ServiceUnavailableException e) {
             error = Config.UNAVAILABLE_MESSAGE;
         }

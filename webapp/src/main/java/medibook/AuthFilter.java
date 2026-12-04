@@ -1,5 +1,7 @@
 package medibook;
 
+import java.io.IOException;
+
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -10,12 +12,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import java.io.IOException;
-
-/**
- * Runs before EVERY request. If the user is not logged in and the page is
- * not login/register, send them to login.jsp.
- */
 @WebFilter("/*")
 public class AuthFilter implements Filter {
 
@@ -26,7 +22,6 @@ public class AuthFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
 
-        // path without the app name, e.g. "/slots.jsp"
         String path = req.getRequestURI().substring(req.getContextPath().length());
 
         if (isPublic(path)) {
@@ -34,7 +29,7 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        HttpSession session = req.getSession(false); // do not create a new one
+        HttpSession session = req.getSession(false); 
         boolean loggedIn = session != null && session.getAttribute(Config.SESSION_PATIENT_ID) != null;
 
         if (loggedIn) {
