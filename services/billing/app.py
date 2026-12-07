@@ -83,6 +83,21 @@ def find_plan(plan_code):
             conn.close()
 
 
+def invoice_to_json(row):
+    return {
+        "invoice_id": row["invoice_id"],
+        "appointment_id": row["appointment_id"],
+        "patient_id": row["patient_id"],
+        "consultation_fee": float(round2(Decimal(str(row["consultation_fee"])))),
+        "loyalty_discount": float(round2(Decimal(str(row["loyalty_discount"])))),
+        "insurance_covered": float(round2(Decimal(str(row["insurance_covered"])))),
+        "booking_fee": float(round2(Decimal(str(row["booking_fee"])))),
+        "total": float(round2(Decimal(str(row["total"])))),
+        "status": row["status"],
+        "created_at": row["created_at"].isoformat(sep=" "),
+    }
+
+
 def calculate_price(patient_id, doctor_id):
     doctor, problem = call_service(
         f"{DOCTOR_SERVICE_URL}/api/doctors/{doctor_id}",
@@ -163,6 +178,149 @@ def quote():
         return problem
 
     return jsonify(price), 200
+
+
+@app.route("/api/billing/invoices", methods=["POST"])
+def create_invoice():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error_response("VALIDATION_ERROR", "Request body must be a JSON object", 400)
+
+    appointment_id = data.get("appointment_id")
+    patient_id = data.get("patient_id")
+    doctor_id = data.get("doctor_id")
+    if not all(is_positive_int(value) for value in (appointment_id, patient_id, doctor_id)):
+        return error_response(
+            "VALIDATION_ERROR",
+            "appointment_id, patient_id and doctor_id must be positive whole numbers",
+            400,
+        )
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT invoice_id FROM invoices WHERE appointment_id = %s",
+            (appointment_id,),
+        )
+        if cursor.fetchone():
+            return error_response(
+                "INVOICE_EXISTS",
+                f"Appointment {appointment_id} already has an invoice",
+                409,
+            )
+
+        price, problem = calculate_price(patient_id, doctor_id)
+        if problem:
+            return problem
+
+        cursor.execute(
+            "INSERT INTO invoices "
+            "(appointment_id, patient_id, consultation_fee, loyalty_discount, "
+            "insurance_covered, booking_fee, total) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (
+                appointment_id,
+                patient_id,
+                Decimal(str(price["consultation_fee"])),
+                Decimal(str(price["loyalty_discount"])),
+                Decimal(str(price["insurance_covered"])),
+                Decimal(str(price["booking_fee"])),
+                Decimal(str(price["total"])),
+            ),
+        )
+        conn.commit()
+        cursor.execute(
+            "SELECT invoice_id, appointment_id, patient_id, consultation_fee, "
+            "loyalty_discount, insurance_covered, booking_fee, total, status, created_at "
+            "FROM invoices WHERE invoice_id = %s",
+            (cursor.lastrowid,),
+        )
+        invoice = cursor.fetchone()
+    except mysql.connector.errors.IntegrityError as e:
+        if e.errno == 1062:
+            return error_response(
+                "INVOICE_EXISTS",
+                f"Appointment {appointment_id} already has an invoice",
+                409,
+            )
+        raise
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    return jsonify(invoice_to_json(invoice)), 201
+
+
+@app.route("/api/billing/invoices/<int:appointment_id>", methods=["GET"])
+def get_invoice(appointment_id):
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT invoice_id, appointment_id, patient_id, consultation_fee, "
+            "loyalty_discount, insurance_covered, booking_fee, total, status, created_at "
+            "FROM invoices WHERE appointment_id = %s",
+            (appointment_id,),
+        )
+        invoice = cursor.fetchone()
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    if invoice is None:
+        return error_response(
+            "NOT_FOUND", f"Invoice for appointment {appointment_id} not found", 404
+        )
+    return jsonify(invoice_to_json(invoice)), 200
+
+
+@app.route("/api/billing/invoices/<int:appointment_id>/cancel", methods=["PUT"])
+def cancel_invoice(appointment_id):
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "UPDATE invoices SET status = 'CANCELLED' "
+            "WHERE appointment_id = %s AND status = 'ISSUED'",
+            (appointment_id,),
+        )
+        changed = cursor.rowcount
+        if changed:
+            conn.commit()
+
+        cursor.execute(
+            "SELECT invoice_id, appointment_id, patient_id, consultation_fee, "
+            "loyalty_discount, insurance_covered, booking_fee, total, status, created_at "
+            "FROM invoices WHERE appointment_id = %s",
+            (appointment_id,),
+        )
+        invoice = cursor.fetchone()
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    if invoice is None:
+        return error_response(
+            "NOT_FOUND", f"Invoice for appointment {appointment_id} not found", 404
+        )
+    if not changed:
+        return error_response(
+            "INVALID_STATUS", f"Invoice for appointment {appointment_id} is not issued", 409
+        )
+    return jsonify(invoice_to_json(invoice)), 200
 
 
 
