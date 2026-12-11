@@ -13,3 +13,6 @@ DOCTOR_SERVICE_URL = "http://localhost:5002"
 BILLING_SERVICE_URL = "http://localhost:5003"
 PATIENT_SERVICE_URL = "http://localhost:5004"
 NOTIFICATION_SERVICE_URL = "http://localhost:5005"
+
+
+REQUEST_TIMEOUT = 3

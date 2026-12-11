@@ -1,7 +1,12 @@
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 import mysql.connector
-from config import DB_CONFIG, PORT
+import requests
+from config import (
+    DB_CONFIG, PORT,
+    DOCTOR_SERVICE_URL, BILLING_SERVICE_URL,
+    PATIENT_SERVICE_URL, NOTIFICATION_SERVICE_URL,
+)
 
 app = Flask(__name__)
 
@@ -25,6 +30,51 @@ def appointment_to_json(row):
         "created_at": row["created_at"].isoformat(sep=" "),
         "updated_at": row["updated_at"].isoformat(sep=" "),
     }
+
+class ServiceError(Exception):
+    def __init__(self, status, code, message):
+        self.status, self.code, self.message = status, code, message
+
+
+def call_service(method, url, **kwargs):
+    try:
+        resp = requests.request(method, url, timeout=3, **kwargs)
+    except (requests.ConnectionError, requests.Timeout):
+        raise ServiceError(503, "SERVICE_UNAVAILABLE", f"Service unavailable: {url}")
+    try:
+        data = resp.json()
+    except ValueError:
+        raise ServiceError(503, "SERVICE_UNAVAILABLE", f"Bad response from {url}")
+    if resp.status_code >= 400:
+        err = data.get("error", {}) if isinstance(data, dict) else {}
+        raise ServiceError(resp.status_code,
+                           err.get("code", "SERVICE_UNAVAILABLE"),
+                           err.get("message", "Downstream service error"))
+    return data
+
+
+def is_positive_int(v):
+    return isinstance(v, int) and not isinstance(v, bool) and v > 0
+
+
+def compensate(appointment_id, slot_id):
+    conn = None
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("UPDATE appointments SET status='CANCELLED' WHERE appointment_id=%s",
+                    (appointment_id,))
+        conn.commit()
+    except mysql.connector.Error:
+        pass
+    finally:
+        if conn:
+            conn.close()
+    try:
+        call_service("PUT", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/release")
+    except ServiceError:
+        pass
+
 
 
 @app.errorhandler(mysql.connector.Error)
@@ -101,6 +151,101 @@ def list_appointments():
 
     return jsonify([appointment_to_json(row) for row in appointments]), 200
 
+
+
+
+@app.route("/api/appointments/book", methods=["POST"])
+def book():
+    body = request.get_json(silent=True) or {}
+
+   
+    for field in ("patient_id", "doctor_id", "slot_id", "reason"):
+        if field not in body:
+            return error_response("VALIDATION_ERROR", f"{field} is required", 400)
+    for field in ("patient_id", "doctor_id", "slot_id"):
+        if not is_positive_int(body[field]):
+            return error_response("VALIDATION_ERROR", f"{field} must be a positive integer", 400)
+    patient_id, doctor_id, slot_id = body["patient_id"], body["doctor_id"], body["slot_id"]
+    reason = body["reason"]
+
+    try:
+        
+        call_service("GET", f"{PATIENT_SERVICE_URL}/api/patients/{patient_id}")
+
+       
+        slot = call_service("GET", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}")
+        if slot["doctor_id"] != doctor_id:
+            return error_response("VALIDATION_ERROR",
+                                  f"Slot {slot_id} does not belong to doctor {doctor_id}", 400)
+
+        
+        call_service("PUT", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/reserve")
+    except ServiceError as e:
+        return error_response(e.code, e.message, e.status)
+
+    
+    conn = None
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO appointments (patient_id, doctor_id, slot_id, reason, status) "
+            "VALUES (%s, %s, %s, %s, 'CONFIRMED')",
+            (patient_id, doctor_id, slot_id, reason),
+        )
+        conn.commit()
+        appointment_id = cur.lastrowid
+    except mysql.connector.Error:
+        try:
+            call_service("PUT", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/release")
+        except ServiceError:
+            pass
+        return error_response("SERVICE_UNAVAILABLE", "Database is not available", 503)
+    finally:
+        if conn:
+            conn.close()
+
+  
+    try:
+        invoice = call_service(
+            "POST", f"{BILLING_SERVICE_URL}/api/billing/invoices",
+            json={"appointment_id": appointment_id,
+                  "patient_id": patient_id, "doctor_id": doctor_id},
+        )
+    except ServiceError:
+        compensate(appointment_id, slot_id)
+        return error_response("SERVICE_UNAVAILABLE",
+                              "Could not create the invoice; booking was rolled back", 503)
+
+   
+    try:
+        call_service(
+            "POST", f"{NOTIFICATION_SERVICE_URL}/api/notifications/send",
+            json={"appointment_id": appointment_id, "type": "CONFIRMED"},
+        )
+        notification = "SENT"
+    except ServiceError:
+        notification = "FAILED"
+
+  
+    try:
+        doc = call_service("GET", f"{DOCTOR_SERVICE_URL}/api/doctors/{doctor_id}")
+        doctor_info = {"doctor_id": doc["doctor_id"], "name": doc["name"], "room": doc["room"]}
+    except ServiceError:
+        doctor_info = {"doctor_id": doctor_id}
+
+  
+    return jsonify({
+        "appointment_id": appointment_id,
+        "status": "CONFIRMED",
+        "doctor": doctor_info,
+        "slot": {"slot_id": slot["slot_id"], "slot_date": slot["slot_date"],
+                 "start_time": slot["start_time"]},
+        "invoice": {"total": invoice.get("total"),
+                    "insurance_covered": invoice.get("insurance_covered"),
+                    "booking_fee": invoice.get("booking_fee")},
+        "notification": notification,
+    }), 201
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=PORT, debug=False)
