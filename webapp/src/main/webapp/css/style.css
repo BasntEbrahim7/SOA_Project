@@ -97,3 +97,19 @@ dd { margin: 0; font-weight: 600; }
 .slot-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .slot { border: 1px solid var(--teal); color: var(--teal-dark); background: var(--white); padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
 .slot:hover { background: var(--teal); color: var(--white); }
+.bk-card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; max-width: 640px; }
+.bk-card h2 { font-size: 1.1rem; margin: 18px 0 4px; }
+.bk-summary p { margin: 4px 0; }
+.bk-big { font-size: 1.4rem; font-weight: 700; margin: 0 0 8px; }
+.bk-table { width: 100%; border-collapse: collapse; margin: 8px 0 20px; }
+.bk-table td { padding: 9px 4px; border-bottom: 1px solid var(--line); }
+.bk-table td:last-child { text-align: right; white-space: nowrap; }
+.bk-table .bk-total td { font-weight: 700; font-size: 1.1rem; border-bottom: 0; border-top: 2px solid var(--teal); }
+.bk-form textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--ink); background: var(--white); min-height: 90px; resize: vertical; }
+.bk-form textarea:focus { outline: 3px solid #7fc4c4; outline-offset: 1px; }
+.bk-ok { background: var(--ok-bg); color: var(--ok); padding: 10px 12px; border-radius: 6px; }
+.bk-warn { background: #fff4db; color: #7a5200; padding: 10px 12px; border-radius: 6px; }
+.bk-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.bk-btn { display: inline-block; background: var(--teal); color: var(--white); padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.bk-btn:hover { background: var(--teal-dark); }
+.bk-btn.alt { background: var(--white); color: var(--teal-dark); border: 1px solid var(--teal); }
