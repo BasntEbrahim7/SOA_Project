@@ -10,7 +10,7 @@ DB_CONFIG = {
     "database": "clinic_system",
 }
 
-APPOINTMENT_SERVICE_URL = "http://localhost:5001"
-DOCTOR_SERVICE_URL = "http://localhost:5002"
-BILLING_SERVICE_URL = "http://localhost:5003"
-PATIENT_SERVICE_URL = "http://localhost:5004"
+APPOINTMENT_SERVICE_URL = "http://127.0.0.1:5001"
+DOCTOR_SERVICE_URL = "http://127.0.0.1:5002"
+BILLING_SERVICE_URL = "http://127.0.0.1:5003"
+PATIENT_SERVICE_URL = "http://127.0.0.1:5004"

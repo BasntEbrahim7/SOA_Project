@@ -8,12 +8,12 @@ LOYALTY_DISCOUNT_PERCENT = 10
 PORT = 5003
 
 DB_CONFIG = {
-    "host": "localhost",
+    "host": "127.0.0.1",
     "port": 3306,
     "user": "clinic_user",
     "password": "clinic_pass_123",
     "database": "clinic_system",
 }
 
-DOCTOR_SERVICE_URL = "http://localhost:5002"
-PATIENT_SERVICE_URL = "http://localhost:5004"
+DOCTOR_SERVICE_URL ="http://127.0.0.1:5002"
+PATIENT_SERVICE_URL = "http://127.0.0.1:5004"
