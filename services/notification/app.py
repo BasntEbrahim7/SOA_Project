@@ -178,6 +178,9 @@ def send_notification():
             cursor.close()
         if conn:
             conn.close()
+            
+    safe_print(email_text)
+    safe_print(sms_text)
 
     return jsonify({"logged": 2}), 201
 
