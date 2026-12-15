@@ -58,23 +58,43 @@ def is_positive_int(v):
 
 
 def compensate(appointment_id, slot_id):
-    conn = None
-    try:
-        conn = get_db_connection()
-        cur = conn.cursor()
-        cur.execute("UPDATE appointments SET status='CANCELLED' WHERE appointment_id=%s",
-                    (appointment_id,))
-        conn.commit()
-    except mysql.connector.Error:
-        pass
-    finally:
-        if conn:
-            conn.close()
-    try:
-        call_service("PUT", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/release")
-    except ServiceError:
-        pass
+    set_status(appointment_id, "CANCELLED", "CONFIRMED")
+    for url in (f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/release",
+                f"{BILLING_SERVICE_URL}/api/billing/invoices/{appointment_id}/cancel"):
+        try:
+            call_service("PUT", url)
+        except ServiceError:
+            pass
 
+
+def set_status(appointment_id, new_status, old_status):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "UPDATE appointments SET status = %s WHERE appointment_id = %s AND status = %s",
+            (new_status, appointment_id, old_status),
+        )
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def load_appointment(appointment_id):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT appointment_id, patient_id, doctor_id, slot_id, reason, status, "
+            "created_at, updated_at FROM appointments WHERE appointment_id = %s",
+            (appointment_id,),
+        )
+        return cursor.fetchone()
+    finally:
+        cursor.close()
+        conn.close()
 
 
 @app.errorhandler(mysql.connector.Error)
@@ -152,13 +172,11 @@ def list_appointments():
     return jsonify([appointment_to_json(row) for row in appointments]), 200
 
 
-
-
 @app.route("/api/appointments/book", methods=["POST"])
 def book():
     body = request.get_json(silent=True) or {}
 
-   
+
     for field in ("patient_id", "doctor_id", "slot_id", "reason"):
         if field not in body:
             return error_response("VALIDATION_ERROR", f"{field} is required", 400)
@@ -169,21 +187,21 @@ def book():
     reason = body["reason"]
 
     try:
-        
+
         call_service("GET", f"{PATIENT_SERVICE_URL}/api/patients/{patient_id}")
 
-       
+
         slot = call_service("GET", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}")
         if slot["doctor_id"] != doctor_id:
             return error_response("VALIDATION_ERROR",
                                   f"Slot {slot_id} does not belong to doctor {doctor_id}", 400)
 
-        
+
         call_service("PUT", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/reserve")
     except ServiceError as e:
         return error_response(e.code, e.message, e.status)
 
-    
+
     conn = None
     try:
         conn = get_db_connection()
@@ -205,7 +223,7 @@ def book():
         if conn:
             conn.close()
 
-  
+
     try:
         invoice = call_service(
             "POST", f"{BILLING_SERVICE_URL}/api/billing/invoices",
@@ -217,7 +235,7 @@ def book():
         return error_response("SERVICE_UNAVAILABLE",
                               "Could not create the invoice; booking was rolled back", 503)
 
-   
+
     try:
         call_service(
             "POST", f"{NOTIFICATION_SERVICE_URL}/api/notifications/send",
@@ -227,14 +245,14 @@ def book():
     except ServiceError:
         notification = "FAILED"
 
-  
+
     try:
         doc = call_service("GET", f"{DOCTOR_SERVICE_URL}/api/doctors/{doctor_id}")
         doctor_info = {"doctor_id": doc["doctor_id"], "name": doc["name"], "room": doc["room"]}
     except ServiceError:
         doctor_info = {"doctor_id": doctor_id}
 
-  
+
     return jsonify({
         "appointment_id": appointment_id,
         "status": "CONFIRMED",
@@ -246,6 +264,55 @@ def book():
                     "booking_fee": invoice.get("booking_fee")},
         "notification": notification,
     }), 201
+
+
+@app.route("/api/appointments/<int:appointment_id>/cancel", methods=["PUT"])
+def cancel_appointment(appointment_id):
+    appointment = load_appointment(appointment_id)
+    if appointment is None:
+        return error_response("NOT_FOUND", f"Appointment {appointment_id} not found", 404)
+
+    message = f"Appointment {appointment_id} is {appointment['status']}, only CONFIRMED can be cancelled"
+    if appointment["status"] != "CONFIRMED":
+        return error_response("INVALID_STATUS", message, 409)
+
+    slot_id = appointment["slot_id"]
+    if not set_status(appointment_id, "CANCELLED", "CONFIRMED"):
+        return error_response("INVALID_STATUS", message, 409)
+
+    try:
+        call_service("PUT", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/release")
+    except ServiceError as e:
+        if e.status != 409:
+            set_status(appointment_id, "CONFIRMED", "CANCELLED")
+            return error_response("SERVICE_UNAVAILABLE",
+                                  "Could not release the slot, nothing was cancelled", 503)
+
+    try:
+        call_service("PUT", f"{BILLING_SERVICE_URL}/api/billing/invoices/{appointment_id}/cancel")
+    except ServiceError as e:
+        if e.status not in (404, 409):
+            try:
+                call_service("PUT", f"{DOCTOR_SERVICE_URL}/api/slots/{slot_id}/reserve")
+                set_status(appointment_id, "CONFIRMED", "CANCELLED")
+            except ServiceError:
+                return error_response("SERVICE_UNAVAILABLE",
+                                      "Appointment cancelled but the invoice could not be cancelled", 503)
+            return error_response("SERVICE_UNAVAILABLE",
+                                  "Could not cancel the invoice, nothing was cancelled", 503)
+
+    try:
+        call_service(
+            "POST", f"{NOTIFICATION_SERVICE_URL}/api/notifications/send",
+            json={"appointment_id": appointment_id, "type": "CANCELLED"},
+        )
+        notification = "SENT"
+    except ServiceError:
+        notification = "FAILED"
+
+    result = appointment_to_json(load_appointment(appointment_id))
+    result["notification"] = notification
+    return jsonify(result), 200
 
 
 @app.route("/api/appointments/<int:appointment_id>/complete", methods=["PUT"])
