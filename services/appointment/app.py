@@ -247,5 +247,80 @@ def book():
         "notification": notification,
     }), 201
 
+
+@app.route("/api/appointments/<int:appointment_id>/complete", methods=["PUT"])
+def complete_appointment(appointment_id):
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        cursor.execute(
+            "UPDATE appointments SET status = 'COMPLETED' "
+            "WHERE appointment_id = %s AND status = 'CONFIRMED'",
+            (appointment_id,),
+        )
+        changed = cursor.rowcount
+        conn.commit()
+
+        cursor.execute(
+            "SELECT appointment_id, patient_id, doctor_id, slot_id, reason, status, "
+            "created_at, updated_at FROM appointments WHERE appointment_id = %s",
+            (appointment_id,),
+        )
+        appointment = cursor.fetchone()
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    if appointment is None:
+        return error_response("NOT_FOUND", f"Appointment {appointment_id} not found", 404)
+    if not changed:
+        return error_response(
+            "INVALID_STATUS",
+            f"Appointment {appointment_id} is {appointment['status']}, only CONFIRMED can be completed",
+            409,
+        )
+
+    try:
+        call_service("PUT", f"{PATIENT_SERVICE_URL}/api/patients/{appointment['patient_id']}/visits")
+    except ServiceError as e:
+        revert_complete(appointment_id)
+        return error_response(e.code, e.message, e.status)
+
+    try:
+        call_service(
+            "POST", f"{NOTIFICATION_SERVICE_URL}/api/notifications/send",
+            json={"appointment_id": appointment_id, "type": "COMPLETED"},
+        )
+        notification = "SENT"
+    except ServiceError:
+        notification = "FAILED"
+
+    result = appointment_to_json(appointment)
+    result["notification"] = notification
+    return jsonify(result), 200
+
+
+def revert_complete(appointment_id):
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE appointments SET status = 'CONFIRMED' "
+            "WHERE appointment_id = %s AND status = 'COMPLETED'",
+            (appointment_id,),
+        )
+        conn.commit()
+    except mysql.connector.Error:
+        pass
+    finally:
+        if conn:
+            conn.close()
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=PORT, debug=False)

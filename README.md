@@ -4,14 +4,14 @@ IS434 Service-Oriented Architecture project. Team number **T = 14**.
 
 ## Team Members
 
-| # | Name | Student ID | Phase 1 | Phase 2 |
-|---|------|------------|---------|---------|
-| 1 | George Ezzat | 20231041 | Database, Billing `/plans`, Repo Manager | Postman collection, integration testing, enable the Book button in `slots.jsp` |
-| 2 | Menna Mohamed | 20231180 | Doctor & Schedule Service | Appointment `book` endpoint |
-| 3 | Mariam Refaey | 20231163 | Patient Service (register, login) | Billing `quote`, config files, README and final zip |
-| 4 | Salma Ashraf | 20231073 | Patient Service (profile, visits, appointments) | Notification Service |
-| 5 | Bassant Ibrahim | 20230093 | JSP base and authentication | JSP booking flow (`book.jsp`, `confirmation.jsp`) |
-| 6 | Kerolus Akram | 20231126 | JSP doctors and slots | Billing invoices, Appointment GET endpoints |
+| # | Name | Student ID | Phase 1 | Phase 2 | Phase 3 |
+|---|------|------------|---------|---------|---------|
+| 1 | George Ezzat | 20231041 | Database, Billing `/plans`, Repo Manager | Postman collection, integration testing, enable the Book button in `slots.jsp` | Postman requests for Phase 3, optional F2 reschedule |
+| 2 | Menna Mohamed | 20231180 | Doctor & Schedule Service | Appointment `book` endpoint | Appointment `cancel` endpoint and compensation in `book` |
+| 3 | Mariam Refaey | 20231163 | Patient Service (register, login) | Billing `quote` (price calculation), config files, README | Appointment `complete` endpoint, README, demo checklist |
+| 4 | Salma Ashraf | 20231073 | Patient Service (profile, visits, appointments) | Notification Service | 503 failure tests, full-flow test, final zip |
+| 5 | Bassant Ibrahim | 20230093 | JSP base and authentication | JSP booking flow (`book.jsp`, `confirmation.jsp`) | JSP doctor dashboard (`doctor.jsp`) |
+| 6 | Kerolus Akram | 20231126 | JSP doctors and slots | Billing invoices, Appointment GET endpoints | Appointment doctor filter, `myappointments.jsp`, `error.jsp`, `CancelServlet` |
 
 ## Approach
 

@@ -177,4 +177,4 @@ def handle_any(e):
 
 
 if __name__ == "__main__":
-    app.run(port=PORT, debug=True)
+    app.run(port=PORT, debug=False)
