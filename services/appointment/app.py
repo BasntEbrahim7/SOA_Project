@@ -1,3 +1,4 @@
+from datetime import datetime
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 import mysql.connector
@@ -97,6 +98,53 @@ def load_appointment(appointment_id):
         conn.close()
 
 
+def doctor_filter(doctor_id_value, date_value):
+    if not doctor_id_value.isdecimal() or int(doctor_id_value) <= 0:
+        return error_response("VALIDATION_ERROR",
+                              "doctor_id must be a positive whole number", 400)
+    if not date_value:
+        return error_response("VALIDATION_ERROR", "date is required", 400)
+    try:
+        datetime.strptime(date_value, "%Y-%m-%d")
+    except ValueError:
+        return error_response("VALIDATION_ERROR", "date must be YYYY-MM-DD", 400)
+
+    doctor_id = int(doctor_id_value)
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT appointment_id, patient_id, doctor_id, slot_id, reason, status, "
+            "created_at, updated_at FROM appointments WHERE doctor_id = %s",
+            (doctor_id,),
+        )
+        rows = cursor.fetchall()
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    result = []
+    try:
+        for row in rows:
+            slot = call_service("GET", f"{DOCTOR_SERVICE_URL}/api/slots/{row['slot_id']}")
+            if slot["slot_date"] != date_value:
+                continue
+            patient = call_service("GET", f"{PATIENT_SERVICE_URL}/api/patients/{row['patient_id']}")
+            item = appointment_to_json(row)
+            item["patient_name"] = patient["name"]
+            item["slot_date"] = slot["slot_date"]
+            item["start_time"] = slot["start_time"]
+            result.append(item)
+    except ServiceError as e:
+        return error_response(e.code, e.message, e.status)
+
+    result.sort(key=lambda a: a["start_time"])
+    return jsonify(result), 200
+
 @app.errorhandler(mysql.connector.Error)
 def handle_db_error(_e):
     return error_response("SERVICE_UNAVAILABLE", "Database is not available", 503)
@@ -144,7 +192,12 @@ def get_appointment(appointment_id):
 
 @app.route("/api/appointments", methods=["GET"])
 def list_appointments():
+    doctor_id_value = request.args.get("doctor_id")
+    if doctor_id_value is not None:
+        return doctor_filter(doctor_id_value, request.args.get("date"))
+
     patient_id_value = request.args.get("patient_id")
+    
     if patient_id_value is None or not patient_id_value.isdecimal():
         return error_response("VALIDATION_ERROR", "patient_id must be a positive whole number", 400)
     patient_id = int(patient_id_value)
