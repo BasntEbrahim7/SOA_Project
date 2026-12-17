@@ -16,7 +16,8 @@ CROSS JOIN (
     UNION ALL SELECT '2026-12-27', '10:30:00'
     UNION ALL SELECT '2026-12-28', '11:00:00'
     UNION ALL SELECT '2026-12-28', '11:30:00'
-) t;
+) t
+ORDER BY d.doctor_id, t.slot_date, t.start_time;
 
 INSERT INTO insurance_plans (plan_code, plan_name, coverage_percent, max_coverage) VALUES
 ('BASIC', 'Basic Health', 50.00, 200.00),

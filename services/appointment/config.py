@@ -2,7 +2,7 @@ TEAM_NUMBER = 14
 PORT = 5001
 
 DB_CONFIG = {
-    "host": "localhost",
+    "host": "127.0.0.1",
     "port": 3306,
     "user": "clinic_user",
     "password": "clinic_pass_123",
