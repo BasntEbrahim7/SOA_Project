@@ -15,7 +15,7 @@ public final class Config {
     public static final String PATIENT_URL      = "http://127.0.0.1:5004";
     public static final String NOTIFICATION_URL = "http://127.0.0.1:5005";
 
-    public static final int TIMEOUT_SECONDS = 3;
+    public static final int TIMEOUT_SECONDS = 10;
 
     public static final String SESSION_PATIENT_ID   = "patient_id";
     public static final String SESSION_PATIENT_NAME = "patient_name";

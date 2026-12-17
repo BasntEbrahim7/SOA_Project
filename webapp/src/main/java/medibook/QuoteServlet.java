@@ -1,6 +1,9 @@
 package medibook;
 
+import java.io.IOException;
+
 import com.google.gson.JsonObject;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -8,16 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import java.io.IOException;
 
-/**
- * Step 1 of booking: shows the summary + price breakdown (book.jsp).
- * The link comes from slots.jsp:  book?doctor_id=1&slot_id=2
- * Calls:
- *   Doctor  GET /api/doctors/{id}
- *   Doctor  GET /api/slots/{id}
- *   Billing POST /api/billing/quote   (saves nothing)
- */
 @WebServlet("/book")
 public class QuoteServlet extends HttpServlet {
 
@@ -27,7 +21,6 @@ public class QuoteServlet extends HttpServlet {
 
         req.setCharacterEncoding("UTF-8");
 
-        // The patient comes from the session, never from the URL or the form
         HttpSession session = req.getSession(false);
         Integer patientId = (session == null) ? null
                 : (Integer) session.getAttribute(Config.SESSION_PATIENT_ID);
@@ -95,7 +88,6 @@ public class QuoteServlet extends HttpServlet {
         req.getRequestDispatcher("/book.jsp").forward(req, resp);
     }
 
-    /** Returns the number if it is a positive integer, otherwise -1. */
     private static int parsePositiveInt(String text) {
         try {
             int n = Integer.parseInt(text);
