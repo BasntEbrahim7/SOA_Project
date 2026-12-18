@@ -9,6 +9,7 @@
     <nav>
         <a href="${pageContext.request.contextPath}/doctors">Doctors</a>
         <a href="${pageContext.request.contextPath}/my-appointments">My appointments</a>
+        <a href="${pageContext.request.contextPath}/doctor-dashboard">Doctor dashboard</a>
         <span class="who">Hello, <%= Html.escape(hdrName.toString()) %></span>
         <a class="btn-link" href="${pageContext.request.contextPath}/logout">Log out</a>
     </nav>
